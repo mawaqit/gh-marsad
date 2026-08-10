@@ -1,47 +1,50 @@
-# Marsad — MAWAQIT engineering observatory
+# Marsad
 
-Static dashboard over the GitHub API for the `mawaqit` org: live activity, delivery,
-PR ↔ issue traceability, issue triage, people and a period-over-period digest.
-Trilingual (English / French / Arabic, RTL) with light and dark themes.
+**Engineering observatory for the `mawaqit` GitHub organization.**
+Static dashboard, live GitHub data, trilingual (EN / FR / AR).
 
-## Layout
+![status](https://img.shields.io/badge/deploy-vercel-black) ![license](https://img.shields.io/badge/data-read--only-blue)
 
-    index.html        the whole dashboard (one file)
-    support.js        runtime
-    github-live.js    GitHub API client
-    i18n.js           en / fr / ar dictionary
-    icons.js data.js  icons and the demo dataset
-    api/gh.js         serverless proxy — holds the token server-side
+## Features
 
-## Deploy on Vercel
+**Live activity** — who is working on what right now, per person: open PRs, assigned issues, latest commits and reviews. Windows from 1h to 14d.
 
-1. Push this folder to `mawaqit/gh-marsad` (see below).
-2. On vercel.com → **Add New… → Project** → import the repo.
-   Framework preset: **Other**. Build command: none. Output directory: `.`
-3. **Settings → Environment Variables** → add `GITHUB_TOKEN`
-   (a fine-grained PAT, read-only: *Contents*, *Issues*, *Pull requests*, *Metadata*),
-   for Production and Preview.
-4. Redeploy. The dashboard detects `/api/gh` and loads live data with no sign-in.
+**Overview** — merged PRs, closed issues, median cycle time, unlinked PRs, each with sparkline and period-over-period delta. Daily PR/issue chart with drill-down. Per-repository table.
 
-The token is only ever read inside `api/gh.js` on the server. The browser calls
-`/api/gh?url=…`, which forwards to `api.github.com` and nothing else.
+**Delivery** — releases and the PRs inside them, resolved by commit range. Merged-but-unreleased queue, untraceable merges, in-flight PRs with review state, issue table with delivery status.
 
-## Access control
+**Traceability** — PR ↔ issue linkage by `Closes #n`, body mention or branch name. Unlinked share over time, worst offenders by author, full unlinked list.
 
-Anyone who can open the URL sees the org's engineering data. Either keep the
-project behind **Vercel Authentication** (Settings → Deployment Protection) or
-put it behind your own SSO before sharing the link.
+**People** — contribution and review load per member across three metric sets (delivery, review, balance). Per-member profile: working hours, weekday pattern, contribution mix, repo split, night/weekend signals.
 
-## Local run
+**Issue triage** — stale and likely-closable issues, idle-duration histogram, open issues by label, every row deep-linked to a scoped GitHub search.
 
-    npx vercel dev        # with GITHUB_TOKEN in .env.local — proxy works
-    npx serve .           # static only — paste a personal token on the sign-in screen
+**Digest** — one-sentence verdict plus scorecard, merge-volume chart, top contributors and risks, all compared against the preceding period of equal length.
 
-## Push
+**Also** — multi-repository filter with saved views, 7d/30d/90d/custom ranges that widen the fetch automatically, light and dark themes, full RTL layout in Arabic, name anonymization for external sharing.
 
-    cd deploy
-    git init -b main
-    git add .
-    git commit -m "Marsad: MAWAQIT engineering observatory"
-    git remote add origin git@github.com:mawaqit/gh-marsad.git
-    git push -u origin main
+## Deploy
+
+1. Import the repo on Vercel. Framework **Other**, no build command, output directory `.`
+2. Add env var `GITHUB_TOKEN` — fine-grained PAT, read-only: *Contents*, *Issues*, *Pull requests*, *Metadata*.
+3. Redeploy.
+
+The token is read only inside `api/gh.js` on the server; the browser calls `/api/gh` and never sees it. Turn on **Vercel Authentication** (Settings → Deployment Protection) before sharing the URL — anyone who can open it sees the org's engineering data.
+
+## Local
+
+```bash
+npx vercel dev     # GITHUB_TOKEN in .env.local
+npx serve .        # static only — paste a personal token on the sign-in screen
+```
+
+## Files
+
+```
+index.html        the whole dashboard
+support.js        runtime
+github-live.js    GitHub API client
+i18n.js           en / fr / ar dictionary
+icons.js data.js  icons, demo dataset
+api/gh.js         serverless token proxy
+```
