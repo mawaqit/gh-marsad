@@ -11,7 +11,9 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(400).json({ error: 'bad target' });
   }
-  if (target.hostname !== 'api.github.com') return res.status(400).json({ error: 'host not allowed' });
+  if (target.protocol !== 'https:' || target.hostname !== 'api.github.com' || target.port !== '' || target.username !== '' || target.password !== '') {
+    return res.status(400).json({ error: 'host not allowed' });
+  }
 
   const upstream = await fetch(target.toString(), {
     headers: {
